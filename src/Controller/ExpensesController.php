@@ -70,6 +70,15 @@ class ExpensesController extends AppController {
         $availablePersonIds = array_map('intval', array_keys($people));
 
         $defaults = $this->fetchTable('Settings')->getExpenseDefaults();
+        if ($this->request->is('get') && $this->request->getQuery('expectation')) {
+            $rule = $this->fetchTable('Expectations')->get((int)$this->request->getQuery('expectation'));
+            $expense->title = $rule->title;
+            $expense->supplier_id = $rule->supplier_id;
+            $due = $this->request->getQuery('due');
+            if (is_string($due) && preg_match('/^\d{4}-\d{2}-\d{2}$/D', $due)) {
+                $expense->expense_date = new \Cake\I18n\Date($due);
+            }
+        }
         $expense->commission = $defaults['default_commission'];
         $selectedPeople = SettingsTable::resolveSelectedPersonIds(
             $defaults['default_split_person_ids'],

@@ -6,7 +6,8 @@ namespace App\Controller;
 
 class DashboardController extends AppController {
     public function index() {
-        // Pridobi vse osebe
+        $today = (new \App\Service\RecurringExpenseGenerator())->today();
+        $this->set('forecast', (new \App\Service\Forecast())->overview($today, $today));
         $peopleTable = $this->fetchTable('People');
         $balances = $peopleTable->getBalances();
 

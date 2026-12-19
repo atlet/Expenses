@@ -187,6 +187,7 @@ $cakeDescription = __('Expense Tracker');
                             <div class="dropdown-menu" id="navbar-settings">
                                 <div class="dropdown-menu-columns">
                                     <div class="dropdown-menu-column">
+                                        <?= $this->Html->link('Pričakovani stroški', ['controller' => 'Expectations', 'action' => 'index'], ['class' => 'dropdown-item']) ?>
                                         <?= $this->Html->link(
                                             '<span class="dropdown-item-icon"><i class="ti ti-repeat"></i></span>' . __('Recurring Expenses'),
                                             ['controller' => 'RecurringExpenses', 'action' => 'index'],

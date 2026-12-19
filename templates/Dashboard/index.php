@@ -1,5 +1,6 @@
 <div class="container-fluid mt-4">
     <h1 class="mb-4"><?= __('Dashboard') ?></h1>
+    <?= $this->element('forecast', compact('forecast')) ?>
 
     <div class="row">
         <!-- Skupno stanje -->
