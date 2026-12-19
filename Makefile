@@ -39,5 +39,5 @@ restore: ## Obnovi arhiv; FILE=/absolutna/pot/backup.tar.gz
 	@sh docker/manage.sh restore "$(FILE)"
 deploy: ## Izdelaj sliko, ustavi, shrani kopijo, migriraj in zazeni
 	@sh docker/manage.sh deploy
-permissions: ## Nastavi lastnistvo podatkovnih map za vsebnik (po build)
-	$(COMPOSE) run --rm --no-deps --user root --entrypoint sh app -ec 'mkdir -p /app/tmp/sessions /app/tmp/cache/models /app/tmp/cache/persistent /app/tmp/cache/views; chown -R www-data:www-data /app/db /app/storage /app/logs /app/tmp'
+permissions: ## Nastavi lastnistvo in pravice podatkovnih map za vsebnik (po build)
+	$(COMPOSE) run --rm --no-deps --user root --entrypoint sh app -ec 'mkdir -p /app/tmp/sessions /app/tmp/cache/models /app/tmp/cache/persistent /app/tmp/cache/views; chown -R www-data:www-data /app/db /app/storage /app/logs /app/tmp; chmod -R u+rwX /app/db /app/storage /app/logs /app/tmp'
