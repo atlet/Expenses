@@ -131,7 +131,7 @@
                                 'class' => 'form-control',
                                 'type' => 'number',
                                 'step' => '0.01',
-                                'default' => 0,
+                                'min' => '0',
                                 'placeholder' => '0.00'
                             ]) ?>
                         </div>
@@ -163,7 +163,7 @@
                                             'value' => $id,
                                             'id' => "split-{$id}",
                                             'class' => 'form-check-input',
-                                            'checked' => true
+                                            'checked' => in_array((int)$id, $selectedPeople, true)
                                         ]) ?>
                                         <label class="form-check-label" for="split-<?= $id ?>">
                                             <?= h($name) ?>

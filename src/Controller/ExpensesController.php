@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Model\Table\SettingsTable;
+
 class ExpensesController extends AppController {
     public function index() {
         $filters = [];
@@ -64,11 +66,23 @@ class ExpensesController extends AppController {
 
     public function add() {
         $expense = $this->Expenses->newEmptyEntity();
+        $people = $this->Expenses->PaidBy->find('list')->toArray();
+        $availablePersonIds = array_map('intval', array_keys($people));
+
+        $defaults = $this->fetchTable('Settings')->getExpenseDefaults();
+        $expense->commission = $defaults['default_commission'];
+        $selectedPeople = SettingsTable::resolveSelectedPersonIds(
+            $defaults['default_split_person_ids'],
+            $availablePersonIds
+        );
+
         if ($this->request->is('post')) {
             $data = $this->request->getData();
 
-            // Izračunaj delež za vsako osebo
-            $splitPeople = $data['split_people'] ?? [];
+            // Izračunaj delež za vsako osebo (izloči "0" iz neodkljukanih checkboxov)
+            $rawSplitPeople = is_array($data['split_people'] ?? null) ? $data['split_people'] : [];
+            $splitPeople = SettingsTable::normalizePersonIds($rawSplitPeople);
+            $selectedPeople = $splitPeople;
             $shareRatio = count($splitPeople) > 0 ? 1 / count($splitPeople) : 0;
 
             // Pripravi expense splits
@@ -97,11 +111,10 @@ class ExpensesController extends AppController {
             $this->Flash->error(__('The expense could not be saved. Please try again.'));
         }
 
-        $people = $this->Expenses->PaidBy->find('list');
         $categories = $this->Expenses->ExpenseCategories->find('list')->where(['is_active' => true])->order(['sort_order' => 'ASC']);
         $suppliers = $this->Expenses->Suppliers->find('list')->where(['is_active' => true])->order(['name' => 'ASC']);
 
-        $this->set(compact('expense', 'people', 'categories', 'suppliers'));
+        $this->set(compact('expense', 'people', 'categories', 'suppliers', 'selectedPeople'));
     }
 
     public function edit($id = null) {

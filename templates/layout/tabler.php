@@ -207,6 +207,14 @@ $cakeDescription = __('Expense Tracker');
                                             ['controller' => 'ExpenseCategories', 'action' => 'index'],
                                             ['class' => 'dropdown-item', 'escape' => false]
                                         ) ?>
+                                        <?php if ($authUser && $authUser->role === 'admin'): ?>
+                                            <div class="dropdown-divider"></div>
+                                            <?= $this->Html->link(
+                                                '<span class="dropdown-item-icon"><i class="ti ti-adjustments"></i></span>' . __('Default Settings'),
+                                                ['controller' => 'Settings', 'action' => 'index'],
+                                                ['class' => 'dropdown-item', 'escape' => false]
+                                            ) ?>
+                                        <?php endif; ?>
                                     </div>
                                 </div>
                             </div>

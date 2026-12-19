@@ -1513,3 +1513,63 @@ msgstr "Narejeno z"
 #: templates/layout/tabler.php:306
 msgid "using CakePHP"
 msgstr "z uporabo CakePHP-ja"
+
+#: src/Controller/SettingsController.php:52
+msgid "Default commission must be a non-negative number."
+msgstr "Privzeta provizija mora biti nenegativno število."
+
+#: src/Controller/SettingsController.php:59
+msgid "Please select at least one default person."
+msgstr "Prosimo, izberite vsaj eno privzeto osebo."
+
+#: src/Controller/SettingsController.php:64
+msgid "Default settings have been saved."
+msgstr "Privzete nastavitve so bile shranjene."
+
+#: src/Controller/SettingsController.php:68
+msgid "Default settings could not be saved. Please try again."
+msgstr "Privzetih nastavitev ni bilo mogoče shraniti. Poskusite znova."
+
+#: src/Controller/SettingsController.php:70
+msgid "Please fix the highlighted errors and try again."
+msgstr "Prosimo, popravite označene napake in poskusite znova."
+
+#: templates/Settings/index.php:3 templates/layout/tabler.php:214
+msgid "Default Settings"
+msgstr "Privzete nastavitve"
+
+#: templates/Settings/index.php:14
+msgid "New Expense Defaults"
+msgstr "Privzete nastavitve novega stroška"
+
+#: templates/Settings/index.php:21
+msgid "Default Commission"
+msgstr "Privzeta provizija"
+
+#: templates/Settings/index.php:35
+msgid "Automatically pre-filled in the Commission field when adding a new expense."
+msgstr "Samodejno se predizpolni v polju Provizija ob dodajanju novega stroška."
+
+#: templates/Settings/index.php:41
+msgid "Default Split People"
+msgstr "Privzeto obkljukane osebe"
+
+#: templates/Settings/index.php:47
+msgid "No people exist yet. Please add at least one person first."
+msgstr "Trenutno ni dodane nobene osebe. Najprej dodajte vsaj eno osebo."
+
+#: templates/Settings/index.php:50
+msgid "Add Person"
+msgstr "Dodaj osebo"
+
+#: templates/Settings/index.php:76
+msgid "At least one person must be selected. These people will be checked by default when adding a new expense."
+msgstr "Izbrana mora biti vsaj ena oseba. Te osebe bodo privzeto obkljukane ob dodajanju novega stroška."
+
+#: templates/Settings/index.php:90
+msgid "Save Settings"
+msgstr "Shrani nastavitve"
+
+#: templates/Settings/index.php:108
+msgid "These settings apply only when adding a new expense. Existing expenses and recurring expenses are not affected. Only administrators can access this page."
+msgstr "Te nastavitve veljajo samo ob dodajanju novega stroška. Obstoječi stroški in ponavljajoči stroški ostanejo nespremenjeni. Do te strani imajo dostop samo administratorji."
