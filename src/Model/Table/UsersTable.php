@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
+use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
 
@@ -72,5 +73,9 @@ class UsersTable extends Table {
         $rules->add($rules->isUnique(['email']), ['errorField' => 'email']);
 
         return $rules;
+    }
+
+    public function findActive(SelectQuery $query): SelectQuery {
+        return $query->where([$this->aliasField('is_active') => true]);
     }
 }

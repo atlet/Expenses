@@ -113,7 +113,11 @@ class Application extends BaseApplication implements AuthenticationServiceProvid
             'fields' => [
                 'username' => 'username',
                 'password' => 'password',
-            ]
+            ],
+            'resolver' => [
+                'className' => 'Authentication.Orm',
+                'finder' => 'active',
+            ],
         ]);
 
         // Load authenticators (how users log in)
@@ -124,6 +128,23 @@ class Application extends BaseApplication implements AuthenticationServiceProvid
                 'password' => 'password',
             ],
             'loginUrl' => '/users/login',
+        ]);
+        $authenticationService->loadAuthenticator('Authentication.Cookie', [
+            'rememberMeField' => 'remember',
+            'fields' => [
+                'username' => 'username',
+                'password' => 'password',
+            ],
+            'loginUrl' => '/users/login',
+            'legacyTokens' => false,
+            'cookie' => [
+                'name' => 'CookieAuth',
+                'expires' => '+30 days',
+                'path' => '/',
+                'httponly' => true,
+                'samesite' => 'Lax',
+                'secure' => strtolower($request->getUri()->getScheme()) === 'https',
+            ],
         ]);
 
         return $authenticationService;
