@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
+use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
 
@@ -43,5 +44,11 @@ class ExpenseSplitsTable extends Table {
             ->lessThanOrEqual('share_ratio', 1);
 
         return $validator;
+    }
+
+    public function buildRules(RulesChecker $rules): RulesChecker {
+        $rules->add($rules->existsIn(['person_id'], 'People'), ['errorField' => 'person_id']);
+
+        return $rules;
     }
 }

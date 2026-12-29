@@ -88,21 +88,8 @@ class ExpensesController extends AppController {
         if ($this->request->is('post')) {
             $data = $this->request->getData();
 
-            // Izračunaj delež za vsako osebo (izloči "0" iz neodkljukanih checkboxov)
-            $rawSplitPeople = is_array($data['split_people'] ?? null) ? $data['split_people'] : [];
-            $splitPeople = SettingsTable::normalizePersonIds($rawSplitPeople);
-            $selectedPeople = $splitPeople;
-            $shareRatio = count($splitPeople) > 0 ? 1 / count($splitPeople) : 0;
-
-            // Pripravi expense splits
-            $expenseSplits = [];
-            foreach ($splitPeople as $personId) {
-                $expenseSplits[] = [
-                    'person_id' => $personId,
-                    'share_ratio' => $shareRatio
-                ];
-            }
-            $data['expense_splits'] = $expenseSplits;
+            $data['expense_splits'] = $this->buildSplits($data);
+            $selectedPeople = array_column($data['expense_splits'], 'person_id');
 
             // Če je označeno kot plačano, nastavi paid_date na danes
             if (!empty($data['is_paid']) && empty($data['paid_date'])) {
@@ -113,11 +100,14 @@ class ExpensesController extends AppController {
                 'associated' => ['ExpenseSplits']
             ]);
 
-            if ($this->Expenses->save($expense)) {
+            if (!$data['expense_splits']) {
+                $this->Flash->error(__('Select at least one person to split the expense.'));
+            } elseif ($this->Expenses->save($expense)) {
                 $this->Flash->success(__('The expense has been saved.'));
                 return $this->redirect(['action' => 'index']);
+            } else {
+                $this->Flash->error(__('The expense could not be saved. Please try again.'));
             }
-            $this->Flash->error(__('The expense could not be saved. Please try again.'));
         }
 
         $categories = $this->Expenses->ExpenseCategories->find('list')->where(['is_active' => true])->order(['sort_order' => 'ASC']);
@@ -132,21 +122,7 @@ class ExpensesController extends AppController {
         if ($this->request->is(['patch', 'post', 'put'])) {
             $data = $this->request->getData();
 
-            // Izbriši stare splits
-            $this->Expenses->ExpenseSplits->deleteAll(['expense_id' => $id]);
-
-            // Dodaj nove splits
-            $splitPeople = $data['split_people'] ?? [];
-            $shareRatio = count($splitPeople) > 0 ? 1 / count($splitPeople) : 0;
-
-            $expenseSplits = [];
-            foreach ($splitPeople as $personId) {
-                $expenseSplits[] = [
-                    'person_id' => $personId,
-                    'share_ratio' => $shareRatio
-                ];
-            }
-            $data['expense_splits'] = $expenseSplits;
+            $data['expense_splits'] = $this->buildSplits($data);
 
             // Če je označeno kot plačano in še nima datuma plačila
             if (!empty($data['is_paid']) && empty($data['paid_date'])) {
@@ -157,11 +133,14 @@ class ExpensesController extends AppController {
                 'associated' => ['ExpenseSplits']
             ]);
 
-            if ($this->Expenses->save($expense)) {
+            if (!$data['expense_splits']) {
+                $this->Flash->error(__('Select at least one person to split the expense.'));
+            } elseif ($this->replaceSplits($expense)) {
                 $this->Flash->success(__('The expense has been updated.'));
                 return $this->redirect(['action' => 'index']);
+            } else {
+                $this->Flash->error(__('The expense could not be updated. Please try again.'));
             }
-            $this->Flash->error(__('The expense could not be updated. Please try again.'));
         }
 
         $people = $this->Expenses->PaidBy->find('list');
@@ -185,5 +164,28 @@ class ExpensesController extends AppController {
             $this->Flash->error(__('Stroška ni bilo mogoče izbrisati. Prosim poskusite ponovno.'));
         }
         return $this->redirect(['action' => 'index']);
+    }
+
+    /**
+     * Equal shares for the checked people. Unchecked boxes submit "0".
+     */
+    private function buildSplits(array $data): array {
+        $people = SettingsTable::normalizePersonIds((array)($data['split_people'] ?? []));
+
+        return array_map(static fn(int $personId): array => [
+            'person_id' => $personId,
+            'share_ratio' => 1 / count($people),
+        ], array_values($people));
+    }
+
+    /**
+     * Old splits are removed only if the new ones are saved.
+     */
+    private function replaceSplits(\App\Model\Entity\Expense $expense): bool {
+        return (bool)$this->Expenses->getConnection()->transactional(function () use ($expense) {
+            $this->Expenses->ExpenseSplits->deleteAll(['expense_id' => $expense->id]);
+
+            return $this->Expenses->save($expense) !== false;
+        });
     }
 }

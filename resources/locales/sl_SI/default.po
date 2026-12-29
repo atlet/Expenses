@@ -1573,3 +1573,6 @@ msgstr "Shrani nastavitve"
 #: templates/Settings/index.php:108
 msgid "These settings apply only when adding a new expense. Existing expenses and recurring expenses are not affected. Only administrators can access this page."
 msgstr "Te nastavitve veljajo samo ob dodajanju novega stroška. Obstoječi stroški in ponavljajoči stroški ostanejo nespremenjeni. Do te strani imajo dostop samo administratorji."
+
+msgid "Select at least one person to split the expense."
+msgstr "Izberite vsaj eno osebo za delitev stroška."
